@@ -14,6 +14,26 @@ export function toLower(text) {
 }
 
 /**
+ * Uppercase the first cased letter of each word and lowercase the rest.
+ * Words contain Unicode letters/marks and internal straight or curly
+ * apostrophes. Other characters (including hyphens and digits) separate words.
+ * Uses locale-independent casing, not language-specific titlecase or name rules.
+ */
+export function toProper(text) {
+  return text.replace(/[\p{L}\p{M}]+(?:['’][\p{L}\p{M}]+)*/gu, (word) => {
+    word = word.toLowerCase();
+    let offset = 0;
+    for (const ch of word) {
+      if (isCased(ch)) {
+        return word.slice(0, offset) + ch.toUpperCase() + word.slice(offset + ch.length);
+      }
+      offset += ch.length;
+    }
+    return word;
+  });
+}
+
+/**
  * Alternate the case of cased letters, continuing across words.
  * Spaces, digits, punctuation, emoji and caseless scripts are left as-is
  * and do not advance the pattern.

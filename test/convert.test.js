@@ -3,6 +3,7 @@ import assert from "node:assert/strict";
 import {
   toUpper,
   toLower,
+  toProper,
   toAlternatingLowerFirst as altLower,
   toAlternatingUpperFirst as altUpper,
   countChars,
@@ -12,6 +13,35 @@ import {
 test("upper and lower case", () => {
   assert.equal(toUpper("Hello, World! 123"), "HELLO, WORLD! 123");
   assert.equal(toLower("Hello, World! 123"), "hello, world! 123");
+});
+
+test("proper: normalizes casing without name or title exceptions", () => {
+  assert.equal(toProper("hELLO wORLD"), "Hello World");
+  assert.equal(toProper("the lord of the rings"), "The Lord Of The Rings");
+  assert.equal(toProper("NASA iPhone McDonald O'Neill"), "Nasa Iphone Mcdonald O'neill");
+});
+
+test("proper: preserves internal apostrophes but capitalizes quoted words", () => {
+  assert.equal(toProper("DON'T STOP rock’n’roll 'HELLO' ‘WORLD’"), "Don't Stop Rock’n’roll 'Hello' ‘World’");
+});
+
+test("proper: separators and formatting are preserved", () => {
+  assert.equal(toProper("  MOTHER-in-LAW\n123abc foo_bar\tHELLO/WORLD 👨‍👩‍👧bye!"),
+    "  Mother-In-Law\n123Abc Foo_Bar\tHello/World 👨‍👩‍👧Bye!");
+});
+
+test("proper: Unicode letters, combining marks and caseless scripts", () => {
+  assert.equal(toProper("élÈVE e\u0301COLE ПРИВЕТ ΟΣ ΣΟΣ 漢字"), "Élève E\u0301cole Привет Ος Σος 漢字");
+  assert.equal(toProper("漢字abc 𐐨𐐀"), "漢字Abc 𐐀𐐨");
+});
+
+test("proper: uses locale-independent uppercase mappings, including expansion", () => {
+  assert.equal(toProper("istanbul I ßETA ǳURO"), "Istanbul I SSeta Ǳuro");
+  assert.equal(toProper("ﬁsh"), "FIsh");
+});
+
+test("proper: symbols outside words retain their original casing", () => {
+  assert.equal(toProper("Ⅻ ROMAN Ⓐ ⓑ"), "Ⅻ Roman Ⓐ ⓑ");
 });
 
 test("alternating: single word", () => {
@@ -65,7 +95,7 @@ test("locale-independent (no Turkish dotless i surprises)", () => {
 });
 
 test("empty and whitespace-only input", () => {
-  for (const fn of [toUpper, toLower, altLower, altUpper]) {
+  for (const fn of [toUpper, toLower, toProper, altLower, altUpper]) {
     assert.equal(fn(""), "");
     assert.equal(fn("  \n\t"), "  \n\t");
   }

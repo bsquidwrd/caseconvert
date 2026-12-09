@@ -102,12 +102,16 @@ textarea:focus {
 
 .case-buttons {
   display: grid;
-  grid-template-columns: repeat(4, 1fr);
+  grid-template-columns: repeat(5, minmax(0, 1fr));
   gap: 0.5rem;
   margin-top: 0.75rem;
 }
 
-@media (max-width: 34rem) {
+.case-buttons button {
+  padding-inline: 0.5rem;
+}
+
+@media (max-width: 44rem) {
   .case-buttons {
     grid-template-columns: repeat(2, 1fr);
   }

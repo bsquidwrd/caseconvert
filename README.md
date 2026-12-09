@@ -8,10 +8,15 @@ Paste text, then convert it to:
 | --- | --- |
 | UPPERCASE | `HELLO WORLD` |
 | lowercase | `hello world` |
+| Proper Case | `Hello World` |
 | aLtErNaTe | `hElLo WoRlD` |
 | AlTeRnAtE | `HeLlO wOrLd` |
 
 Alternating case counts only letters that have case and continues across words, so spaces, punctuation, digits and emoji don't break the pattern. If you select part of the text, only the selection is converted. Ctrl/Cmd+Z undoes a conversion.
+
+Proper Case uppercases the first cased letter of each word and lowercases the rest. Words include Unicode letters, combining marks, and internal straight or curly apostrophes: `DON'T STOP` becomes `Don't Stop`. Hyphens, digits, underscores, and other punctuation separate words: `mother-in-law` becomes `Mother-In-Law`. Spacing, line breaks, and emoji are preserved. A selection is treated as standalone text, even when it starts inside a word.
+
+This is basic, locale-independent casing, not editorial title casing or automatic name correction: `NASA iPhone McDonald O'Neill` becomes `Nasa Iphone Mcdonald O'neill`. It uses JavaScript uppercase/lowercase mappings rather than language-specific titlecase rules; for example, an initial `ß` expands to `SS`, and `ﬁsh` becomes `FIsh`. Symbols outside words retain their original casing. Invisible separators such as soft hyphens also start a new word.
 
 ## Privacy
 

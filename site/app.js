@@ -1,6 +1,7 @@
 import {
   toUpper,
   toLower,
+  toProper,
   toAlternatingLowerFirst,
   toAlternatingUpperFirst,
   countChars,
@@ -10,6 +11,7 @@ import {
 const converters = {
   upper: toUpper,
   lower: toLower,
+  proper: toProper,
   "alt-lower": toAlternatingLowerFirst,
   "alt-upper": toAlternatingUpperFirst,
 };
