@@ -16,8 +16,24 @@ jobs:
   test:
     uses: ./.github/workflows/test.yml
 
-  deploy:
+  build:
     needs: test
+    runs-on: ubuntu-latest
+    permissions:
+      contents: read
+      pages: read
+    steps:
+      - uses: actions/checkout@v7
+      - uses: actions/configure-pages@v6
+      # Only the site/ folder is published; README, tests and workflows are not served.
+      - uses: actions/upload-pages-artifact@v5
+        with:
+          path: site
+
+  # Deploy runs in its own job so the artifact is visible before deploy-pages looks it up.
+  # Upload and deploy in one job can race: https://github.com/actions/deploy-pages/issues/451
+  deploy:
+    needs: build
     runs-on: ubuntu-latest
     permissions:
       pages: write
@@ -26,11 +42,5 @@ jobs:
       name: github-pages
       url: ${{ steps.deployment.outputs.page_url }}
     steps:
-      - uses: actions/checkout@v7
-      - uses: actions/configure-pages@v6
-      # Only the site/ folder is published; README, tests and workflows are not served.
-      - uses: actions/upload-pages-artifact@v5
-        with:
-          path: site
       - id: deployment
         uses: actions/deploy-pages@v5
