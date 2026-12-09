@@ -4,6 +4,7 @@ import {
   toProper,
   toAlternatingLowerFirst,
   toAlternatingUpperFirst,
+  toRandom,
   countChars,
   countWords,
 } from "./convert.js";
@@ -14,6 +15,7 @@ const converters = {
   proper: toProper,
   "alt-lower": toAlternatingLowerFirst,
   "alt-upper": toAlternatingUpperFirst,
+  random: (text) => toRandom(text),
 };
 
 const input = document.getElementById("text");

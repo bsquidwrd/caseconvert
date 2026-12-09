@@ -11,8 +11,9 @@ Paste text, then convert it to:
 | Proper Case | `Hello World` |
 | aLtErNaTe | `hElLo WoRlD` |
 | AlTeRnAtE | `HeLlO wOrLd` |
+| RaNdOM | e.g. `hELlo WOrlD` (different every click) |
 
-Alternating case counts only letters that have case and continues across words, so spaces, punctuation, digits and emoji don't break the pattern. If you select part of the text, only the selection is converted. Ctrl/Cmd+Z undoes a conversion.
+Alternating case counts only letters that have case and continues across words, so spaces, punctuation, digits and emoji don't break the pattern. Random case gives each letter that has case an independent 50% chance of being uppercase, so clicking again produces a new result. Everything else is left untouched. If you select part of the text, only the selection is converted. Ctrl/Cmd+Z undoes a conversion.
 
 Proper Case uses the browser's built-in `Intl.Segmenter` to find words, uppercases the first cased character in each word, and lowercases the rest. Segmentation uses an explicit English locale for consistent behavior across browser language settings; case mappings remain locale-independent. `DON'T STOP` becomes `Don't Stop`, and `mother-in-law` becomes `Mother-In-Law`. Digits and underscores can remain inside words: `abc123DEF foo_BAR` becomes `Abc123def Foo_bar`. Soft hyphens and joiners inside words do not introduce extra capitals. Spacing, line breaks, and emoji are preserved. A selection is treated as standalone text, even when it starts inside a word.
 
