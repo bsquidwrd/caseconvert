@@ -13,6 +13,40 @@ export function toLower(text) {
   return text.toLowerCase();
 }
 
+// Pin the segmentation locale so results do not depend on the browser's language.
+const wordSegmenter =
+  typeof Intl !== "undefined" && Intl.Segmenter
+    ? new Intl.Segmenter("en", { granularity: "word" })
+    : null;
+
+function capitalizeWord(word) {
+  word = word.toLowerCase();
+  let offset = 0;
+  for (const ch of word) {
+    if (isCased(ch)) {
+      return word.slice(0, offset) + ch.toUpperCase() + word.slice(offset + ch.length);
+    }
+    offset += ch.length;
+  }
+  return word;
+}
+
+/**
+ * Capitalize the first cased character of each word-like Intl segment.
+ * Non-word segments are preserved verbatim. Casing remains locale-independent.
+ * Older browsers fall back to letter/mark runs with internal apostrophes.
+ */
+export function toProper(text) {
+  if (!wordSegmenter) {
+    return text.replace(/[\p{L}\p{M}]+(?:['’][\p{L}\p{M}]+)*/gu, capitalizeWord);
+  }
+  let out = "";
+  for (const { segment, isWordLike } of wordSegmenter.segment(text)) {
+    out += isWordLike ? capitalizeWord(segment) : segment;
+  }
+  return out;
+}
+
 /**
  * Alternate the case of cased letters, continuing across words.
  * Spaces, digits, punctuation, emoji and caseless scripts are left as-is
