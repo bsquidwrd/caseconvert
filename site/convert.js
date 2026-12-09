@@ -13,24 +13,38 @@ export function toLower(text) {
   return text.toLowerCase();
 }
 
+// Pin the segmentation locale so results do not depend on the browser's language.
+const wordSegmenter =
+  typeof Intl !== "undefined" && Intl.Segmenter
+    ? new Intl.Segmenter("en", { granularity: "word" })
+    : null;
+
+function capitalizeWord(word) {
+  word = word.toLowerCase();
+  let offset = 0;
+  for (const ch of word) {
+    if (isCased(ch)) {
+      return word.slice(0, offset) + ch.toUpperCase() + word.slice(offset + ch.length);
+    }
+    offset += ch.length;
+  }
+  return word;
+}
+
 /**
- * Uppercase the first cased letter of each word and lowercase the rest.
- * Words contain Unicode letters/marks and internal straight or curly
- * apostrophes. Other characters (including hyphens and digits) separate words.
- * Uses locale-independent casing, not language-specific titlecase or name rules.
+ * Capitalize the first cased character of each word-like Intl segment.
+ * Non-word segments are preserved verbatim. Casing remains locale-independent.
+ * Older browsers fall back to letter/mark runs with internal apostrophes.
  */
 export function toProper(text) {
-  return text.replace(/[\p{L}\p{M}]+(?:['’][\p{L}\p{M}]+)*/gu, (word) => {
-    word = word.toLowerCase();
-    let offset = 0;
-    for (const ch of word) {
-      if (isCased(ch)) {
-        return word.slice(0, offset) + ch.toUpperCase() + word.slice(offset + ch.length);
-      }
-      offset += ch.length;
-    }
-    return word;
-  });
+  if (!wordSegmenter) {
+    return text.replace(/[\p{L}\p{M}]+(?:['’][\p{L}\p{M}]+)*/gu, capitalizeWord);
+  }
+  let out = "";
+  for (const { segment, isWordLike } of wordSegmenter.segment(text)) {
+    out += isWordLike ? capitalizeWord(segment) : segment;
+  }
+  return out;
 }
 
 /**

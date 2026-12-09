@@ -14,9 +14,11 @@ Paste text, then convert it to:
 
 Alternating case counts only letters that have case and continues across words, so spaces, punctuation, digits and emoji don't break the pattern. If you select part of the text, only the selection is converted. Ctrl/Cmd+Z undoes a conversion.
 
-Proper Case uppercases the first cased letter of each word and lowercases the rest. Words include Unicode letters, combining marks, and internal straight or curly apostrophes: `DON'T STOP` becomes `Don't Stop`. Hyphens, digits, underscores, and other punctuation separate words: `mother-in-law` becomes `Mother-In-Law`. Spacing, line breaks, and emoji are preserved. A selection is treated as standalone text, even when it starts inside a word.
+Proper Case uses the browser's built-in `Intl.Segmenter` to find words, uppercases the first cased character in each word, and lowercases the rest. Segmentation uses an explicit English locale for consistent behavior across browser language settings; case mappings remain locale-independent. `DON'T STOP` becomes `Don't Stop`, and `mother-in-law` becomes `Mother-In-Law`. Digits and underscores can remain inside words: `abc123DEF foo_BAR` becomes `Abc123def Foo_bar`. Soft hyphens and joiners inside words do not introduce extra capitals. Spacing, line breaks, and emoji are preserved. A selection is treated as standalone text, even when it starts inside a word.
 
-This is basic, locale-independent casing, not editorial title casing or automatic name correction: `NASA iPhone McDonald O'Neill` becomes `Nasa Iphone Mcdonald O'neill`. It uses JavaScript uppercase/lowercase mappings rather than language-specific titlecase rules; for example, an initial `ß` expands to `SS`, and `ﬁsh` becomes `FIsh`. Symbols outside words retain their original casing. Invisible separators such as soft hyphens also start a new word.
+This is basic casing, not editorial title casing or automatic name correction: `NASA iPhone McDonald O'Neill` becomes `Nasa Iphone Mcdonald O'neill`. It uses JavaScript uppercase/lowercase mappings rather than language-specific titlecase rules; for example, an initial `ß` expands to `SS`, and `ﬁsh` becomes `FIsh`. Cased symbols in word-like segments are also capitalized (`ⓑ` becomes `Ⓑ`).
+
+No dependency or polyfill is required. Older browsers without `Intl.Segmenter` use a simpler fallback that recognizes Unicode letters, combining marks, and internal apostrophes. Its boundaries differ: digits, underscores, and invisible format characters separate words, and symbols outside those words remain unchanged.
 
 ## Privacy
 

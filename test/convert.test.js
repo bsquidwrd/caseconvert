@@ -27,7 +27,7 @@ test("proper: preserves internal apostrophes but capitalizes quoted words", () =
 
 test("proper: separators and formatting are preserved", () => {
   assert.equal(toProper("  MOTHER-in-LAW\n123abc foo_bar\tHELLO/WORLD 👨‍👩‍👧bye!"),
-    "  Mother-In-Law\n123Abc Foo_Bar\tHello/World 👨‍👩‍👧Bye!");
+    "  Mother-In-Law\n123Abc Foo_bar\tHello/World 👨‍👩‍👧Bye!");
 });
 
 test("proper: Unicode letters, combining marks and caseless scripts", () => {
@@ -40,8 +40,26 @@ test("proper: uses locale-independent uppercase mappings, including expansion", 
   assert.equal(toProper("ﬁsh"), "FIsh");
 });
 
-test("proper: symbols outside words retain their original casing", () => {
-  assert.equal(toProper("Ⅻ ROMAN Ⓐ ⓑ"), "Ⅻ Roman Ⓐ ⓑ");
+test("proper: cased symbols in word-like segments are capitalized", () => {
+  assert.equal(toProper("Ⅻ ROMAN Ⓐ ⓑ"), "Ⅻ Roman Ⓐ Ⓑ");
+});
+
+test("proper: Intl word boundaries keep digits, underscores and format characters inside words", () => {
+  assert.equal(toProper("FOO_BAR abc123DEF hyphen\u00adATION zero\u200dWIDTH"),
+    "Foo_bar Abc123def Hyphen\u00adation Zero\u200dwidth");
+});
+
+test("proper: falls back without Intl.Segmenter", async () => {
+  const original = Intl.Segmenter;
+  try {
+    Intl.Segmenter = undefined;
+    const fallback = await import("../site/convert.js?without-segmenter");
+    assert.equal(fallback.toProper("DON'T STOP foo_bar 👋"), "Don't Stop Foo_Bar 👋");
+    assert.equal(fallback.toProper(""), "");
+    assert.equal(fallback.toProper("élÈVE"), "Élève");
+  } finally {
+    Intl.Segmenter = original;
+  }
 });
 
 test("alternating: single word", () => {
