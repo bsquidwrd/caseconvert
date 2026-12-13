@@ -73,6 +73,24 @@ export function toAlternating(text, upperFirst = false) {
 export const toAlternatingLowerFirst = (text) => toAlternating(text, false);
 export const toAlternatingUpperFirst = (text) => toAlternating(text, true);
 
+/**
+ * Give each cased letter an independent 50% chance of being uppercase.
+ * Everything else is left as-is. `random` is injectable for tests.
+ *
+ *   toRandom("hello world") -> e.g. "hElLO wOrld"
+ */
+export function toRandom(text, random = Math.random) {
+  let out = "";
+  for (const ch of text) {
+    if (isCased(ch)) {
+      out += random() < 0.5 ? ch.toUpperCase() : ch.toLowerCase();
+    } else {
+      out += ch;
+    }
+  }
+  return out;
+}
+
 const segmenter =
   typeof Intl !== "undefined" && Intl.Segmenter
     ? new Intl.Segmenter(undefined, { granularity: "grapheme" })

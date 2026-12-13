@@ -6,6 +6,7 @@ import {
   toProper,
   toAlternatingLowerFirst as altLower,
   toAlternatingUpperFirst as altUpper,
+  toRandom,
   countChars,
   countWords,
 } from "../site/convert.js";
@@ -90,6 +91,33 @@ test("alternating: caseless scripts don't advance the pattern", () => {
   assert.equal(altLower("ab漢字cd"), "aB漢字cD");
 });
 
+/** Deterministic stand-in for Math.random that cycles through `values`. */
+const sequence = (...values) => {
+  let i = 0;
+  return () => values[i++ % values.length];
+};
+
+test("random: each cased letter follows the random source", () => {
+  assert.equal(toRandom("abcd", sequence(0.1, 0.9, 0.49, 0.5)), "AbCd");
+  assert.equal(toRandom("ABCD", () => 0.99), "abcd");
+  assert.equal(toRandom("abcd", () => 0), "ABCD");
+});
+
+test("random: non-cased characters are untouched and don't consume randomness", () => {
+  let calls = 0;
+  const counting = () => (calls++, 0);
+  assert.equal(toRandom("a1 b!👨‍👩‍👧漢é\n", counting), "A1 B!👨‍👩‍👧漢É\n");
+  assert.equal(calls, 3);
+});
+
+test("random: defaults to Math.random and preserves letters", () => {
+  const input = "the quick brown fox jumps over the lazy dog";
+  const out = toRandom(input);
+  assert.equal(out.toLowerCase(), input);
+  const outputs = new Set(Array.from({ length: 20 }, () => toRandom(input)));
+  assert.ok(outputs.size > 1);
+});
+
 test("accented and non-Latin letters", () => {
   assert.equal(toUpper("crème brûlée"), "CRÈME BRÛLÉE");
   assert.equal(altLower("éàü"), "éÀü");
@@ -113,7 +141,7 @@ test("locale-independent (no Turkish dotless i surprises)", () => {
 });
 
 test("empty and whitespace-only input", () => {
-  for (const fn of [toUpper, toLower, toProper, altLower, altUpper]) {
+  for (const fn of [toUpper, toLower, toProper, altLower, altUpper, toRandom]) {
     assert.equal(fn(""), "");
     assert.equal(fn("  \n\t"), "  \n\t");
   }
